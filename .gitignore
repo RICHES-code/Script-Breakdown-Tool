@@ -1,0 +1,6 @@
+.claude/cache/
+.claude/sessions/
+.claude/shell-snapshots/
+.claude/telemetry/
+.env
+*.log
