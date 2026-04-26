@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自媒体起号规划驾驶舱 v2</title>
+<style>
+:root {
+  --bg-primary: #faf9f7; --bg-card: #fff; --bg-card-hover: #fefbf7; --bg-input: #f5f4f1; --bg-header: #fff9f0;
+  --text-primary: #2c2420; --text-secondary: #6b5e55; --text-muted: #a3968c; --text-inverse: #fff;
+  --accent-coral: #e8734a; --accent-amber: #f0a040; --accent-sage: #7a9a7e; --accent-rose: #d4857b; --accent-purple: #8b7aaa;
+  --border: #e8e3dc; --border-light: #f0ede8;
+  --shadow-sm: 0 1px 3px rgba(44,36,32,0.06); --shadow-md: 0 4px 12px rgba(44,36,32,0.08); --shadow-lg: 0 8px 24px rgba(44,36,32,0.10);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-base: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+  --max-width: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-family); font-size: var(--fs-base); line-height: 1.6;
+  color: var(--text-primary); background: var(--bg-primary); -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  background: var(--bg-header); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px);
+}
+.header-inner {
+  max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg);
+  height: 64px; display: flex; align-items: center; gap: var(--space-md);
+}
+.header-brand { font-size: var(--fs-lg); font-weight: 700; white-space: nowrap; }
+.header-spacer { flex: 1; }
+.header-actions { display: flex; gap: var(--space-sm); align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card);
+  color: var(--text-secondary); font-size: var(--fs-sm); cursor: pointer;
+  transition: all 0.15s; font-family: var(--font-family); white-space: nowrap;
+}
+.btn:hover { background: var(--bg-input); border-color: #ccc; }
+.btn-accent { background: var(--accent-coral); color: #fff; border-color: var(--accent-coral); }
+.btn-accent:hover { opacity: 0.9; }
+.btn-sm { padding: 3px 10px; font-size: var(--fs-xs); }
+.btn-purple { background: var(--accent-purple); color: #fff; border-color: var(--accent-purple); }
+.btn-purple:hover { opacity: 0.9; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+select.selector {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-card); font-size: var(--fs-sm); color: var(--text-primary);
+  font-family: var(--font-family); cursor: pointer; max-width: 200px;
+}
+
+.tab-bar {
+  max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg);
+  display: flex; gap: 0; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.tab-btn {
+  padding: 12px 15px; font-size: var(--fs-sm); font-weight: 500; border: none; background: none;
+  color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; transition: all 0.15s; font-family: var(--font-family);
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent-coral); border-bottom-color: var(--accent-coral); }
+
+.main { max-width: var(--max-width); margin: 0 auto; padding: var(--space-xl) var(--space-lg); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+.cards-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-lg); }
+
+.card {
+  background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  padding: var(--space-lg); border: 1px solid var(--border-light);
+}
+.card-title { font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--space-md); display: flex; align-items: center; gap: var(--space-sm); }
+.card-subtitle { font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--space-md); }
+
+.score-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-sm); }
+.score-label { font-size: var(--fs-sm); color: var(--text-secondary); min-width: 70px; }
+.score-bar-wrap { flex: 1; height: 8px; background: var(--bg-input); border-radius: 4px; margin: 0 var(--space-sm); overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.score-value { font-size: var(--fs-sm); font-weight: 600; min-width: 40px; text-align: right; }
+
+.score-total { text-align: center; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border-light); }
+.score-total-num { font-size: var(--fs-3xl); font-weight: 700; line-height: 1; }
+.score-total-label { font-size: var(--fs-xs); color: var(--text-muted); margin-top: var(--space-xs); }
+
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: var(--fs-xs); font-weight: 500;
+  background: var(--bg-input); color: var(--text-secondary); }
+.badge-accent { background: #fdf0ea; color: var(--accent-coral); }
+
+.timeline { display: flex; gap: 0; overflow-x: auto; padding: var(--space-md) 0; }
+.timeline-stage {
+  flex: 1; min-width: 150px; padding: var(--space-md); background: var(--bg-input);
+  border-radius: var(--radius-sm); position: relative; text-align: center; cursor: pointer;
+}
+.timeline-stage:not(:last-child)::after {
+  content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+  font-size: var(--fs-xl); color: var(--text-muted); z-index: 1;
+}
+.timeline-label { font-weight: 600; font-size: var(--fs-sm); margin-bottom: var(--space-xs); }
+.timeline-months { font-size: var(--fs-xs); color: var(--text-muted); margin-bottom: var(--space-xs); }
+.timeline-rev { font-size: var(--fs-sm); font-weight: 700; color: var(--accent-coral); }
+
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-light); }
+th { font-weight: 600; color: var(--text-secondary); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg-card); position: sticky; top: 0; }
+td select, td input { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 8px; font-size: var(--fs-sm); font-family: var(--font-family); background: var(--bg-card); }
+td select:focus, td input:focus { outline: 2px solid var(--accent-coral); outline-offset: -1px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius-md); }
+
+.calc-panel { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+.calc-group { margin-bottom: var(--space-md); }
+.calc-group label { display: flex; justify-content: space-between; font-size: var(--fs-sm); color: var(--text-secondary); margin-bottom: var(--space-xs); }
+.calc-group input[type="range"] { width: 100%; accent-color: var(--accent-coral); }
+.calc-group input[type="number"] { width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-family: var(--font-family); }
+.calc-result { background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-md); margin-top: var(--space-md); }
+.calc-result-row { display: flex; justify-content: space-between; padding: var(--space-xs) 0; font-size: var(--fs-sm); }
+.calc-result-total { font-size: var(--fs-xl); font-weight: 700; color: var(--accent-coral); text-align: center; padding-top: var(--space-sm); border-top: 2px solid var(--accent-coral); margin-top: var(--space-sm); }
+
+.compare-bar-wrap { display: flex; gap: var(--space-md); align-items: flex-end; height: 180px; padding: var(--space-lg) 0; justify-content: center; }
+.compare-bar-col { flex: 1; max-width: 200px; display: flex; flex-direction: column; align-items: center; }
+.compare-bar { width: 80%; max-width: 120px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; transition: height 0.4s ease; }
+.compare-bar-val { font-size: var(--fs-xl); font-weight: 700; margin-bottom: var(--space-xs); }
+
+.phase-col { background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-light); padding: var(--space-lg); }
+.phase-header { font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--space-sm); }
+.phase-period { font-size: var(--fs-xs); color: var(--text-muted); margin-bottom: var(--space-md); }
+.phase-progress { height: 6px; background: var(--bg-input); border-radius: 3px; margin-bottom: var(--space-md); overflow: hidden; }
+.phase-progress-fill { height: 100%; background: var(--accent-sage); border-radius: 3px; transition: width 0.3s ease; }
+.checklist-item { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; font-size: var(--fs-sm); cursor: pointer; }
+.checklist-item input[type="checkbox"] { accent-color: var(--accent-sage); width: 18px; height: 18px; flex-shrink: 0; }
+.checklist-item.done .checklist-text { text-decoration: line-through; color: var(--text-muted); }
+.add-item-row { display: flex; gap: var(--space-sm); margin-top: var(--space-md); }
+.add-item-row input { flex: 1; padding: 6px 10px; border: 1px dashed var(--border); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-family: var(--font-family); background: transparent; }
+
+.ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+.ai-output-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-sm); display: flex; gap: var(--space-sm); align-items: flex-start; }
+.ai-output-card:hover { border-color: var(--accent-coral); }
+.ai-output-card input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent-coral); width: 18px; height: 18px; }
+.ai-output-title { font-weight: 600; font-size: var(--fs-sm); margin-bottom: var(--space-xs); }
+.ai-output-meta { font-size: var(--fs-xs); color: var(--text-muted); }
+.ai-output-reason { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: var(--space-xs); line-height: 1.4; }
+
+.section-title { font-size: var(--fs-xl); font-weight: 700; margin-bottom: var(--space-lg); }
+.section-subtitle { font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: var(--space-xl); margin-top: calc(-1 * var(--space-md)); }
+.empty-state { text-align: center; padding: var(--space-2xl); color: var(--text-muted); font-size: var(--fs-sm); }
+
+textarea.log-textarea {
+  width: 100%; min-height: 120px; padding: var(--space-md); border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-family: var(--font-family); font-size: var(--fs-sm);
+  resize: vertical; background: var(--bg-card); line-height: 1.6;
+}
+textarea.log-textarea:focus { outline: 2px solid var(--accent-coral); outline-offset: -1px; }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 200; justify-content: center; align-items: center; }
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  padding: var(--space-xl); width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto;
+}
+.modal-title { font-size: var(--fs-xl); font-weight: 700; margin-bottom: var(--space-lg); }
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-lg); }
+
+.form-group { margin-bottom: var(--space-md); }
+.form-group label { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); margin-bottom: var(--space-xs); }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: var(--fs-sm); font-family: var(--font-family); background: var(--bg-card);
+}
+.form-group textarea { min-height: 80px; resize: vertical; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: 2px solid var(--accent-coral); outline-offset: -1px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+
+.expandable { display: none; margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border-light); }
+.expandable.open { display: block; }
+
+.agent-section { background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-md); margin-top: var(--space-md); }
+
+.loading-spinner {
+  display: none; text-align: center; padding: var(--space-xl);
+}
+.loading-spinner.active { display: block; }
+.spinner {
+  display: inline-block; width: 40px; height: 40px; border: 4px solid var(--border-light);
+  border-top-color: var(--accent-coral); border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed; bottom: var(--space-lg); right: var(--space-lg); background: var(--text-primary);
+  color: #fff; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm);
+  font-size: var(--fs-sm); z-index: 999; animation: toast-in 0.3s ease, toast-out 0.3s ease 2.2s forwards;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 768px) {
+  .cards-2, .cards-3, .calc-panel, .ai-layout { grid-template-columns: 1fr; }
+  .header-inner { padding: 0 var(--space-md); gap: var(--space-sm); }
+  .header-brand { font-size: var(--fs-sm); }
+  .tab-btn { padding: 10px 10px; font-size: var(--fs-xs); }
+  .main { padding: var(--space-md); }
+  .form-row { grid-template-columns: 1fr; }
+  select.selector { max-width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-brand">🎯 起号驾驶舱</div>
+    <select class="selector" id="projectSelector" onchange="switchProject(this.value)"></select>
+    <button class="btn btn-sm" onclick="openProjectManager()" title="管理项目">📁</button>
+    <button class="btn btn-sm" onclick="openNewProjectForm()" title="新建项目">➕</button>
+    <div class="header-spacer"></div>
+    <div class="header-actions">
+      <button class="btn btn-sm" onclick="openApiSettings()" title="API设置">⚙️ 接口</button>
+      <button class="btn btn-sm" onclick="doExport()">📥 导出</button>
+      <button class="btn btn-sm" onclick="doReset()">🔄 重置</button>
+    </div>
+  </div>
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="dashboard">📊 项目概览</button>
+    <button class="tab-btn" data-tab="monetization">💰 变现路径</button>
+    <button class="tab-btn" data-tab="platform">📱 平台矩阵</button>
+    <button class="tab-btn" data-tab="content">📝 内容系列</button>
+    <button class="tab-btn" data-tab="calculator">🧮 变现计算</button>
+    <button class="tab-btn" data-tab="checklist">✅ 行动清单</button>
+    <button class="tab-btn" data-tab="aianalysis">🧠 AI分析</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- TAB 1: 项目概览 -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg)">
+      <div class="section-title" style="margin-bottom:0" id="dashboardTitle">📊 项目概览</div>
+      <div>
+        <button class="btn btn-sm" onclick="openAgentConfig()">🤖 Agent配置</button>
+        <button class="btn btn-sm" onclick="openEditProjectForm()">✏️ 编辑项目</button>
+      </div>
+    </div>
+    <div class="cards-2" id="dashboardCards"></div>
+  </div>
+
+  <!-- TAB 2: 变现路径 -->
+  <div class="tab-content" id="tab-monetization">
+    <div class="section-title">💰 变现路径规划</div>
+    <div class="section-subtitle">四阶段变现路线图，双击阶段编辑</div>
+    <div id="monetizationContent"></div>
+  </div>
+
+  <!-- TAB 3: 平台矩阵 -->
+  <div class="tab-content" id="tab-platform">
+    <div class="section-title">📱 平台策略矩阵</div>
+    <div class="section-subtitle">5大平台的内容策略和发布频率</div>
+    <div class="table-wrap"><table id="platformTable"></table></div>
+    <div class="card" style="margin-top:var(--space-lg)">
+      <div class="card-title">🔗 内容复用策略</div>
+      <div id="crossRepurpose"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 内容系列 -->
+  <div class="tab-content" id="tab-content">
+    <div class="section-title">📝 内容系列规划</div>
+    <div class="section-subtitle">选题排期管理</div>
+    <div id="contentSeriesContent"></div>
+  </div>
+
+  <!-- TAB 5: 变现计算 -->
+  <div class="tab-content" id="tab-calculator">
+    <div class="section-title">🧮 变现收入预估</div>
+    <div class="section-subtitle">调整滑块查看收入预估</div>
+    <div class="compare-bar-wrap" id="compareBars"></div>
+    <div class="calc-panel" id="calcPanels"></div>
+  </div>
+
+  <!-- TAB 6: 行动清单 -->
+  <div class="tab-content" id="tab-checklist">
+    <div class="section-title">✅ 起号行动清单</div>
+    <div class="section-subtitle">三阶段里程碑</div>
+    <div class="cards-3" id="checklistPhases"></div>
+  </div>
+
+  <!-- TAB 7: AI分析 -->
+  <div class="tab-content" id="tab-aianalysis">
+    <div class="section-title">🧠 AI选题分析</div>
+    <div class="section-subtitle">填写上周总结，AI帮你生成下周选题建议</div>
+    <div class="ai-layout">
+      <div class="card">
+        <div class="card-title">📝 上周运营总结</div>
+        <div class="form-group">
+          <label>发布内容概述</label>
+          <textarea class="log-textarea" id="aiSummaryInput" placeholder="例：上周发布了3条抖音短视频（夏季降温产品）、2篇小红书图文..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>数据表现</label>
+          <textarea class="log-textarea" id="aiDataInput" placeholder="例：总播放量1.2w，点赞235，评论42，转化订单8单，总收入640元..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>有效策略 / 教训</label>
+          <textarea class="log-textarea" id="aiLearningInput" placeholder="例：拆箱类视频完播率高，教程类评论互动好；直播带货转化率低于预期..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>特殊要求（可选）</label>
+          <textarea class="log-textarea" id="aiExtraInput" placeholder="例：下周想重点推车载冰箱；希望能蹭618热点；多做一些对比评测类内容" style="min-height:60px"></textarea>
+        </div>
+        <button class="btn btn-accent" onclick="runAIAnalysis()" id="aiGenerateBtn" style="width:100%">
+          🚀 AI分析生成选题
+        </button>
+        <div class="loading-spinner" id="aiLoading"><div class="spinner"></div><div style="margin-top:var(--space-sm);font-size:var(--fs-sm);color:var(--text-muted)">AI正在分析中...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 AI生成选题</div>
+        <div id="aiOutputArea">
+          <div class="empty-state">👈 填写上周总结后点击"AI分析生成选题"</div>
+        </div>
+        <button class="btn btn-accent" id="aiImportBtn" onclick="importSelectedTopics()" style="display:none;width:100%;margin-top:var(--space-md)">
+          ➕ 添加选中选题到内容系列
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: 项目管理 -->
+<div class="modal-overlay" id="modalProjectManager">
+  <div class="modal">
+    <div class="modal-title">📁 项目管理</div>
+    <div id="projectListContainer"></div>
+    <div class="modal-actions">
+      <button class="btn btn-accent" onclick="openNewProjectForm()">➕ 新建项目</button>
+      <button class="btn" onclick="closeModal('modalProjectManager')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 项目表单 -->
+<div class="modal-overlay" id="modalProjectForm">
+  <div class="modal">
+    <div class="modal-title" id="projectFormTitle">➕ 新建项目</div>
+    <input type="hidden" id="projectFormEditId">
+    <div class="form-row">
+      <div class="form-group"><label>项目名称 *</label><input id="projName" placeholder="如：3C数码夏季产品"></div>
+      <div class="form-group"><label>图标Emoji</label><input id="projEmoji" placeholder="🔌"></div>
+    </div>
+    <div class="form-group"><label>一句话描述</label><input id="projDesc" placeholder="用一句话说清这个项目做什么"></div>
+    <div class="form-row">
+      <div class="form-group"><label>目标平台（逗号分隔）</label><input id="projPlatforms" placeholder="抖音,小红书,公众号"></div>
+      <div class="form-group"><label>变现模式</label><select id="projModelType"><option value="commission">带货佣金模型</option><option value="course">课程+分成模型</option></select></div>
+    </div>
+    <label style="font-size:var(--fs-sm);font-weight:600;color:var(--text-secondary);margin-bottom:var(--space-xs);display:block">评分（1-10）</label>
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+      <div class="form-group"><label>变现潜力</label><input type="number" id="projScoreMon" value="7" min="1" max="10"></div>
+      <div class="form-group"><label>难度系数</label><input type="number" id="projScoreDiff" value="5" min="1" max="10"></div>
+      <div class="form-group"><label>回本周期(月)</label><input type="number" id="projScoreTime" value="3" min="1" max="12"></div>
+      <div class="form-group"><label>可扩展性</label><input type="number" id="projScoreScale" value="7" min="1" max="10"></div>
+    </div>
+    <div class="form-group"><label>变现方式（一行一个）</label><textarea id="projMonSummary" rows="3" placeholder="挂车带货赚佣金&#10;品牌合作/商单&#10;供应链选品→自有品牌"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-accent" onclick="saveProject()">💾 保存</button>
+      <button class="btn" onclick="closeModal('modalProjectForm')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: API设置 -->
+<div class="modal-overlay" id="modalApiSettings">
+  <div class="modal">
+    <div class="modal-title">⚙️ API接口设置</div>
+    <div class="form-group"><label>API Base URL</label><input id="apiBaseUrl" placeholder="https://api.openai.com/v1"></div>
+    <div class="form-group"><label>API Key</label><input type="password" id="apiKey" placeholder="sk-..."></div>
+    <div class="form-group"><label>模型名称</label><input id="apiModel" placeholder="gpt-4o / claude-opus-4-7 / deepseek-chat"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Max Tokens</label><input type="number" id="apiMaxTokens" value="4096" min="100" max="100000"></div>
+      <div class="form-group"><label>Temperature (0-2)</label><input type="number" id="apiTemperature" value="0.7" min="0" max="2" step="0.1"></div>
+    </div>
+    <div style="padding:var(--space-sm);background:#fff3cd;border-radius:var(--radius-sm);font-size:var(--fs-xs);color:#856404;margin-bottom:var(--space-md)">
+      ⚠️ API Key存储在浏览器localStorage中，仅限个人电脑使用。不要在公共设备上保存。
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="testAPIConnection()" id="testApiBtn">🔍 测试连接</button>
+      <span id="testApiResult" style="font-size:var(--fs-sm);margin-right:auto"></span>
+      <button class="btn btn-accent" onclick="saveApiSettings()">💾 保存</button>
+      <button class="btn" onclick="closeModal('modalApiSettings')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Agent配置 -->
+<div class="modal-overlay" id="modalAgentConfig">
+  <div class="modal">
+    <div class="modal-title">🤖 Agent配置</div>
+    <div class="form-group"><label>Agent名称</label><input id="agentName" placeholder="如：3C好物推荐官"></div>
+    <div class="form-group">
+      <label>系统提示词 (System Prompt)</label>
+      <textarea id="agentSystemPrompt" rows="5" placeholder="定义Agent的角色、风格和知识范围&#10;&#10;例：你是一位专业的3C数码产品测评博主，擅长用通俗易懂的语言介绍产品卖点。你的粉丝以18-35岁科技爱好者为主。你的内容风格：客观测评 + 场景化推荐 + 避坑指南。"></textarea>
+    </div>
+    <div class="form-group"><label>模型覆盖（可选，留空使用全局模型）</label><input id="agentModelOverride" placeholder="留空则使用全局API设置中的模型"></div>
+    <div class="form-group"><label>内容风格偏好</label><input id="agentContentTone" placeholder="如：口语化、短句、每期带emoji、适合抖音快节奏"></div>
+    <div class="form-group">
+      <label>参考知识（粘贴品牌信息、风格指南等）</label>
+      <textarea id="agentRefKnowledge" rows="3" placeholder="粘贴和这个项目相关的品牌定位、目标受众、风格指南等参考信息..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-accent" onclick="saveAgentConfig()">💾 保存Agent配置</button>
+      <button class="btn" onclick="closeModal('modalAgentConfig')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA LAYER ====================
+const STORAGE_KEY = 'mediaops::app_state';
+
+const DEFAULT_PROJECT_TEMPLATE = (id, name, emoji, desc, platforms, modelType, scores, monSummary) => ({
+  id, name, emoji, description: desc,
+  scores, platforms, monetizationSummary: monSummary,
+  calculatorInputs: {
+    modelType,
+    followers: modelType==='commission'?5000:3000,
+    engagementRate: modelType==='commission'?5:8,
+    conversionRate: modelType==='commission'?2:3,
+    productPrice: 80, coursePrice: 199,
+    platformShareRate: 50, postsPerMonth: modelType==='commission'?20:15
+  },
+  monetizationPaths: modelType==='commission' ? [
+    { id:'s1', label:'种草内容', monthStart:1, monthEnd:1, revLow:0, revHigh:1000 },
+    { id:'s2', label:'挂车带货', monthStart:2, monthEnd:3, revLow:3000, revHigh:8000 },
+    { id:'s3', label:'品牌合作', monthStart:4, monthEnd:6, revLow:10000, revHigh:30000 },
+    { id:'s4', label:'自有供应链', monthStart:7, monthEnd:12, revLow:30000, revHigh:100000 }
+  ] : [
+    { id:'s1', label:'免费教程引流', monthStart:1, monthEnd:2, revLow:0, revHigh:0 },
+    { id:'s2', label:'卖录制课程', monthStart:3, monthEnd:4, revLow:5000, revHigh:15000 },
+    { id:'s3', label:'自营短剧号分成', monthStart:5, monthEnd:8, revLow:15000, revHigh:50000 },
+    { id:'s4', label:'矩阵号放大', monthStart:9, monthEnd:12, revLow:50000, revHigh:200000 }
+  ],
+  platformMatrix: [
+    { platform:'抖音', icon:'🎵', contentForm: modelType==='commission'?'15-30秒短视频测评/开箱':'短剧片段+教程精华剪辑', frequency:modelType==='commission'?5:3, repurpose: modelType==='commission'?'测评素材用于展示AI剪辑效果':'短剧片段二次剪辑发小红书' },
+    { platform:'小红书', icon:'📕', contentForm: modelType==='commission'?'图文开箱笔记+好物推荐':'教程卡片+AI工具截图分享', frequency:modelType==='commission'?4:3, repurpose: modelType==='commission'?'图文笔记改B站长视频脚本':'教程卡片改公众号深度文' },
+    { platform:'B站', icon:'🎬', contentForm: modelType==='commission'?'详细横评长视频(8-12min)':'完整AI短剧教程长视频', frequency:modelType==='commission'?1:2, repurpose: modelType==='commission'?'长视频切片发抖音':'长视频核心点做小红书卡片' },
+    { platform:'公众号', icon:'💬', contentForm: modelType==='commission'?'深度评测长文+购买指南':'AI工具盘点+行业分析', frequency:modelType==='commission'?2:1, repurpose: modelType==='commission'?'长文拆分为小红书系列笔记':'文章观点发微博短评' },
+    { platform:'微博', icon:'🐦', contentForm: modelType==='commission'?'产品快讯+话题讨论':'AI话题热点+资源分享', frequency:modelType==='commission'?3:2, repurpose: modelType==='commission'?'带热搜话题蹭曝光':'资源分享引导关注B站/公众号' }
+  ],
+  contentSeries: modelType==='commission' ? [
+    { id:'e1',episode:1,title:'2026夏季手机散热器横评',platform:'小红书',format:'图文',status:'待制作',notes:''},
+    { id:'e2',episode:2,title:'百元便携风扇真的有用吗？',platform:'抖音',format:'短视频',status:'待制作',notes:''},
+    { id:'e3',episode:3,title:'车载冰箱选购避坑指南',platform:'小红书',format:'图文',status:'待制作',notes:''},
+    { id:'e4',episode:4,title:'露营必备3C好物清单',platform:'公众号',format:'长文',status:'待制作',notes:''},
+    { id:'e5',episode:5,title:'手机散热器暴力测试',platform:'抖音',format:'短视频',status:'待制作',notes:''},
+    { id:'e6',episode:6,title:'学生党夏日数码配件推荐',platform:'B站',format:'长视频',status:'待制作',notes:''},
+    { id:'e7',episode:7,title:'空调扇vs普通风扇实测',platform:'小红书',format:'短视频',status:'待制作',notes:''},
+    { id:'e8',episode:8,title:'夏季3C好物开箱合集',platform:'抖音',format:'短视频',status:'待制作',notes:''}
+  ] : [
+    { id:'e1',episode:1,title:'AI短剧从0到1全流程拆解',platform:'B站',format:'长视频',status:'待制作',notes:''},
+    { id:'e2',episode:2,title:'用ChatGPT写短剧分镜脚本',platform:'小红书',format:'图文',status:'待制作',notes:''},
+    { id:'e3',episode:3,title:'AI配音+AI画面工具大盘点',platform:'B站',format:'长视频',status:'待制作',notes:''},
+    { id:'e4',episode:4,title:'5分钟用AI生成短剧成片',platform:'抖音',format:'短视频',status:'待制作',notes:''},
+    { id:'e5',episode:5,title:'AI短剧平台分成揭秘',platform:'公众号',format:'长文',status:'待制作',notes:''},
+    { id:'e6',episode:6,title:'爆款AI短剧案例拆解',platform:'抖音',format:'短视频',status:'待制作',notes:''},
+    { id:'e7',episode:7,title:'零基础也能用AI做短剧',platform:'小红书',format:'图文',status:'待制作',notes:''},
+    { id:'e8',episode:8,title:'AI短剧矩阵运营方法论',platform:'公众号',format:'长文',status:'待制作',notes:''}
+  ],
+  actionChecklist: {
+    phase1: [
+      { id:'p1_1',text:'确定账号定位与视觉风格',done:false},
+      { id:'p1_2',text:'完成5大平台账号注册与装修',done:false},
+      { id:'p1_3',text:'拍摄/储备首批内容素材（20条以上）',done:false},
+      { id:'p1_4',text:'制作内容生产标准流程模板',done:false},
+      { id:'p1_5',text:'完成竞品内容矩阵分析',done:false},
+      { id:'p1_6',text:'发布第一条短视频',done:false},
+      { id:'p1_7',text:'发布第一条图文内容',done:false},
+      { id:'p1_8',text:'设置数据分析基础看板',done:false}
+    ],
+    phase2: [
+      { id:'p2_1',text:'达成首次变现（出单/课程销售）',done:false},
+      { id:'p2_2',text:'完成一个完整内容系列(5期以上)',done:false},
+      { id:'p2_3',text:'建立周更内容流程SOP',done:false},
+      { id:'p2_4',text:'开始主动联系品牌方/渠道合作',done:false},
+      { id:'p2_5',text:'跑通跨平台内容复用流程',done:false},
+      { id:'p2_6',text:'建立基础粉丝群',done:false},
+      { id:'p2_7',text:'完成首次数据复盘周报',done:false}
+    ],
+    phase3: [
+      { id:'p3_1',text:'月收入突破 ¥10,000',done:false},
+      { id:'p3_2',text:'签约第一个品牌年度/渠道合作',done:false},
+      { id:'p3_3',text:'持续稳定周更3个月',done:false},
+      { id:'p3_4',text:'启动矩阵号/多平台策略',done:false},
+      { id:'p3_5',text:'供应链/产品体系搭建完成',done:false},
+      { id:'p3_6',text:'数据驱动的内容优化体系成型',done:false},
+      { id:'p3_7',text:'考虑团队扩展/外包',done:false}
+    ]
+  },
+  agent: { name:'', systemPrompt:'', modelOverride:'', contentTone:'', referenceKnowledge:'' }
+});
+
+const DEFAULTS_V2 = {
+  version: 2,
+  lastSaved: null,
+  activeProjectId: 'proj_3c_summer',
+  apiSettings: { baseUrl:'', apiKey:'', modelName:'', maxTokens:4096, temperature:0.7 },
+  aiLog: { summary:'', data:'', learnings:'', extra:'' },
+  projects: {
+    'proj_3c_summer': DEFAULT_PROJECT_TEMPLATE(
+      'proj_3c_summer', '3C数码夏季产品', '🔌', '手机散热器、便携风扇、车载冰箱等夏季3C数码测评与推荐',
+      ['抖音','小红书','公众号'], 'commission',
+      { monetization:8, difficulty:5, timeToMoney:2, scalability:6 },
+      ['挂车带货赚佣金','品牌合作/商单','供应链选品→自有品牌']
+    ),
+    'proj_ai_drama': DEFAULT_PROJECT_TEMPLATE(
+      'proj_ai_drama', 'AI制作短剧教程', '🤖', '教用户用AI工具链制作短剧，卖录制课程+自营短剧号赚分成',
+      ['B站','抖音','小红书'], 'course',
+      { monetization:7, difficulty:6, timeToMoney:4, scalability:10 },
+      ['卖AI短剧录制课程','自营短剧号平台分成','矩阵号放大收益']
+    )
+  }
+};
+
+// ==================== MIGRATION v1->v2 ====================
+function migrateV1toV2(v1) {
+  const a = v1.directions.a, b = v1.directions.b;
+  const projA = DEFAULT_PROJECT_TEMPLATE('proj_3c_summer', a.name, a.emoji, a.description, a.platforms, 'commission', a.scores, a.monetizationSummary);
+  const projB = DEFAULT_PROJECT_TEMPLATE('proj_ai_drama', b.name, b.emoji, b.description, b.platforms, 'course', b.scores, b.monetizationSummary);
+
+  // Migrate data
+  projA.monetizationPaths = v1.monetizationPaths.a;
+  projB.monetizationPaths = v1.monetizationPaths.b;
+  projA.contentSeries = v1.contentSeries.a;
+  projB.contentSeries = v1.contentSeries.b;
+  projA.calculatorInputs = v1.calculatorInputs.a; projA.calculatorInputs.modelType = 'commission';
+  projB.calculatorInputs = v1.calculatorInputs.b; projB.calculatorInputs.modelType = 'course';
+  projA.actionChecklist = JSON.parse(JSON.stringify(v1.actionChecklist));
+  projB.actionChecklist = JSON.parse(JSON.stringify(v1.actionChecklist));
+
+  // Extract platformMatrix from shared format
+  if (v1.platformMatrix) {
+    projA.platformMatrix = v1.platformMatrix.map(r => ({ platform:r.platform, icon:r.icon, contentForm:r.aForm, frequency:r.aFreq, repurpose:r.aRepurpose }));
+    projB.platformMatrix = v1.platformMatrix.map(r => ({ platform:r.platform, icon:r.icon, contentForm:r.bForm, frequency:r.bFreq, repurpose:r.bRepurpose }));
+  }
+
+  return {
+    version: 2,
+    activeProjectId: 'proj_3c_summer',
+    apiSettings: { baseUrl:'', apiKey:'', modelName:'', maxTokens:4096, temperature:0.7 },
+    aiLog: { summary:'', data:'', learnings:'', extra:'' },
+    projects: { 'proj_3c_summer': projA, 'proj_ai_drama': projB },
+    lastSaved: null
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.version === 2) return data;
+      if (data.version === 1 || !data.version) {
+        const v2 = migrateV1toV2(data);
+        saveStateDirect(v2);
+        setTimeout(() => showToast('✅ 数据已自动升级到多项目格式'), 500);
+        return v2;
+      }
+    }
+  } catch(e) { console.error('Load error:', e); }
+  return JSON.parse(JSON.stringify(DEFAULTS_V2));
+}
+
+function saveState() { saveStateDirect(state); }
+function saveStateDirect(s) {
+  try { s.lastSaved = new Date().toISOString(); localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+  catch(e) { showToast('❌ 保存失败，请检查存储空间'); }
+}
+
+function getActiveProject() {
+  if (!state.projects[state.activeProjectId]) {
+    const firstId = Object.keys(state.projects)[0];
+    if (firstId) { state.activeProjectId = firstId; saveState(); }
+    else return null;
+  }
+  return state.projects[state.activeProjectId];
+}
+
+// ==================== PROJECT SELECTOR ====================
+function updateProjectSelector() {
+  const sel = document.getElementById('projectSelector');
+  sel.innerHTML = Object.values(state.projects).map(p =>
+    `<option value="${p.id}" ${p.id===state.activeProjectId?'selected':''}>${p.emoji} ${p.name}</option>`
+  ).join('');
+}
+
+function switchProject(projId) {
+  if (!projId || !state.projects[projId]) return;
+  state.activeProjectId = projId;
+  saveState();
+  refreshAllTabs();
+  updateProjectSelector();
+}
+
+// ==================== MODALS ====================
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) { if (e.target === this) closeModal(this.id); });
+});
+
+// ==================== PROJECT CRUD ====================
+function openProjectManager() {
+  const container = document.getElementById('projectListContainer');
+  container.innerHTML = Object.values(state.projects).map(p => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-sm) 0;border-bottom:1px solid var(--border-light)">
+      <div>
+        <strong>${p.emoji} ${p.name}</strong>
+        <span style="font-size:var(--fs-xs);color:var(--text-muted);margin-left:var(--space-sm)">${p.description.slice(0,30)}...</span>
+      </div>
+      <div style="display:flex;gap:var(--space-xs)">
+        <button class="btn btn-sm" onclick="switchProject('${p.id}');closeModal('modalProjectManager')">切换</button>
+        <button class="btn btn-sm" onclick="closeModal('modalProjectManager');openEditProjectForm('${p.id}')">编辑</button>
+        <button class="btn btn-sm" onclick="deleteProject('${p.id}')" ${Object.keys(state.projects).length<=1?'disabled':''} style="color:var(--accent-coral)">删除</button>
+      </div>
+    </div>
+  `).join('');
+  openModal('modalProjectManager');
+}
+
+function openNewProjectForm() { openProjectForm(); }
+function openEditProjectForm(projId) { openProjectForm(projId || state.activeProjectId); }
+
+function openProjectForm(projId) {
+  const proj = projId ? state.projects[projId] : null;
+  document.getElementById('projectFormTitle').textContent = proj ? '✏️ 编辑项目' : '➕ 新建项目';
+  document.getElementById('projectFormEditId').value = projId || '';
+  document.getElementById('projName').value = proj ? proj.name : '';
+  document.getElementById('projEmoji').value = proj ? proj.emoji : '';
+  document.getElementById('projDesc').value = proj ? proj.description : '';
+  document.getElementById('projPlatforms').value = proj ? proj.platforms.join(',') : '';
+  document.getElementById('projModelType').value = proj ? (proj.calculatorInputs.modelType||'commission') : 'commission';
+  document.getElementById('projScoreMon').value = proj ? proj.scores.monetization : 7;
+  document.getElementById('projScoreDiff').value = proj ? proj.scores.difficulty : 5;
+  document.getElementById('projScoreTime').value = proj ? proj.scores.timeToMoney : 3;
+  document.getElementById('projScoreScale').value = proj ? proj.scores.scalability : 7;
+  document.getElementById('projMonSummary').value = proj ? proj.monetizationSummary.join('\n') : '挂车带货赚佣金\n品牌合作/商单';
+  openModal('modalProjectForm');
+}
+
+function saveProject() {
+  const editId = document.getElementById('projectFormEditId').value;
+  const name = document.getElementById('projName').value.trim();
+  if (!name) { showToast('❌ 项目名称不能为空'); return; }
+
+  const emoji = document.getElementById('projEmoji').value.trim() || '📌';
+  const desc = document.getElementById('projDesc').value.trim();
+  const platforms = document.getElementById('projPlatforms').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const modelType = document.getElementById('projModelType').value;
+  const scores = {
+    monetization: parseInt(document.getElementById('projScoreMon').value)||7,
+    difficulty: parseInt(document.getElementById('projScoreDiff').value)||5,
+    timeToMoney: parseInt(document.getElementById('projScoreTime').value)||3,
+    scalability: parseInt(document.getElementById('projScoreScale').value)||7
+  };
+  const monSummary = document.getElementById('projMonSummary').value.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  if (editId && state.projects[editId]) {
+    const proj = state.projects[editId];
+    proj.name = name; proj.emoji = emoji; proj.description = desc;
+    proj.platforms = platforms; proj.scores = scores;
+    proj.monetizationSummary = monSummary;
+    proj.calculatorInputs.modelType = modelType;
+  } else {
+    const id = 'proj_' + Date.now();
+    state.projects[id] = DEFAULT_PROJECT_TEMPLATE(id, name, emoji, desc, platforms, modelType, scores, monSummary);
+    state.activeProjectId = id;
+  }
+
+  saveState();
+  updateProjectSelector();
+  refreshAllTabs();
+  closeModal('modalProjectForm');
+  showToast('✅ 项目已保存');
+}
+
+function deleteProject(projId) {
+  if (Object.keys(state.projects).length <= 1) { showToast('❌ 至少保留一个项目'); return; }
+  if (!confirm(`确定删除项目"${state.projects[projId]?.name}"吗？`)) return;
+  delete state.projects[projId];
+  if (state.activeProjectId === projId) state.activeProjectId = Object.keys(state.projects)[0];
+  saveState();
+  updateProjectSelector();
+  refreshAllTabs();
+  closeModal('modalProjectManager');
+  showToast('项目已删除');
+}
+
+// ==================== API SETTINGS ====================
+function openApiSettings() {
+  const s = state.apiSettings;
+  document.getElementById('apiBaseUrl').value = s.baseUrl || '';
+  document.getElementById('apiKey').value = s.apiKey || '';
+  document.getElementById('apiModel').value = s.modelName || '';
+  document.getElementById('apiMaxTokens').value = s.maxTokens || 4096;
+  document.getElementById('apiTemperature').value = s.temperature || 0.7;
+  document.getElementById('testApiResult').textContent = '';
+  openModal('modalApiSettings');
+}
+
+function saveApiSettings() {
+  state.apiSettings.baseUrl = document.getElementById('apiBaseUrl').value.trim();
+  state.apiSettings.apiKey = document.getElementById('apiKey').value.trim();
+  state.apiSettings.modelName = document.getElementById('apiModel').value.trim();
+  state.apiSettings.maxTokens = parseInt(document.getElementById('apiMaxTokens').value) || 4096;
+  state.apiSettings.temperature = parseFloat(document.getElementById('apiTemperature').value) || 0.7;
+  saveState();
+  closeModal('modalApiSettings');
+  showToast('✅ API设置已保存');
+}
+
+async function testAPIConnection() {
+  const baseUrl = document.getElementById('apiBaseUrl').value.trim();
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const model = document.getElementById('apiModel').value.trim();
+  const resultEl = document.getElementById('testApiResult');
+  const btn = document.getElementById('testApiBtn');
+
+  if (!baseUrl || !apiKey || !model) { resultEl.textContent = '❌ 请填写完整信息'; return; }
+  btn.disabled = true; resultEl.textContent = '⏳ 测试中...';
+
+  try {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages:[{role:'user',content:'回复"OK"'}], max_tokens:10 })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      resultEl.textContent = '✅ 连接成功！' + (data.choices ? ` 模型响应: ${data.choices[0]?.message?.content||'OK'}` : '');
+    } else {
+      const err = await res.text();
+      resultEl.textContent = `❌ HTTP ${res.status}: ${err.slice(0,100)}`;
+    }
+  } catch(e) {
+    resultEl.textContent = '❌ 网络错误: ' + e.message.slice(0,80);
+  }
+  btn.disabled = false;
+}
+
+// ==================== AGENT CONFIG ====================
+function openAgentConfig() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  const a = proj.agent || {};
+  document.getElementById('agentName').value = a.name || '';
+  document.getElementById('agentSystemPrompt').value = a.systemPrompt || '';
+  document.getElementById('agentModelOverride').value = a.modelOverride || '';
+  document.getElementById('agentContentTone').value = a.contentTone || '';
+  document.getElementById('agentRefKnowledge').value = a.referenceKnowledge || '';
+  openModal('modalAgentConfig');
+}
+
+function saveAgentConfig() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  proj.agent = {
+    name: document.getElementById('agentName').value.trim(),
+    systemPrompt: document.getElementById('agentSystemPrompt').value.trim(),
+    modelOverride: document.getElementById('agentModelOverride').value.trim(),
+    contentTone: document.getElementById('agentContentTone').value.trim(),
+    referenceKnowledge: document.getElementById('agentRefKnowledge').value.trim()
+  };
+  saveState();
+  closeModal('modalAgentConfig');
+  showToast('✅ Agent配置已保存');
+}
+
+// ==================== TAB NAVIGATION ====================
+document.getElementById('tabBar').addEventListener('click', function(e) {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  switchTab(btn.dataset.tab);
+});
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabName));
+}
+
+// ==================== UTILS ====================
+function scoreColor(v) { return v>=8?'var(--accent-sage)':v>=6?'var(--accent-amber)':v>=4?'var(--accent-coral)':'#d4857b'; }
+function formatMoney(n) { return n>=10000?'¥'+(n/10000).toFixed(1)+'万':n>=1000?'¥'+(n/1000).toFixed(1)+'k':'¥'+n; }
+function formatNum(n) { return n>=10000?(n/10000).toFixed(1)+'万':n>=1000?(n/1000).toFixed(1)+'k':String(n); }
+function showToast(msg) { const e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.appendChild(e);setTimeout(()=>e.remove(),2500); }
+
+// ==================== TAB 1: DASHBOARD ====================
+function renderDashboard() {
+  const proj = getActiveProject();
+  const container = document.getElementById('dashboardCards');
+  document.getElementById('dashboardTitle').textContent = proj ? `📊 ${proj.emoji} ${proj.name}` : '📊 项目概览';
+
+  if (!proj) { container.innerHTML = '<div class="empty-state">没有项目，点击 ➕ 新建</div>'; return; }
+
+  const s = proj.scores;
+  const total = Math.round((s.monetization*2.5 + (10-s.difficulty)*2 + Math.max(1,12-s.timeToMoney)*3 + s.scalability*2.5)/10);
+  const verdict = total>=7?'⭐ 强烈推荐主攻':total>=5?'👍 值得投入':'⏳ 谨慎试水';
+
+  const rows = [
+    { label:'变现潜力', val:s.monetization, max:10, color:'var(--accent-coral)' },
+    { label:'难度系数', val:s.difficulty, max:10, color:'var(--accent-amber)', invert:true },
+    { label:'回本周期', val:Math.max(1,12-s.timeToMoney), max:12, color:'var(--accent-sage)' },
+    { label:'可扩展性', val:s.scalability, max:10, color:'var(--accent-purple)' }
+  ];
+
+  container.innerHTML = `
+  <div class="card" style="border-top:3px solid var(--accent-coral)">
+    <div class="card-title">${proj.emoji} ${proj.name}</div>
+    <div class="card-subtitle">${proj.description}</div>
+    ${rows.map(r => {
+      const dv = r.invert ? (r.max - r.val + 1) : r.val;
+      return `<div class="score-row"><span class="score-label">${r.label}</span><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(dv/r.max)*100}%;background:${r.color}"></div></div><span class="score-value">${r.val}/${r.max}</span></div>`;
+    }).join('')}
+    <div class="score-total"><div class="score-total-num" style="color:var(--accent-coral)">${total}/10</div><div class="score-total-label">${verdict}</div></div>
+    <div style="margin-top:var(--space-md)">
+      <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--space-xs)">目标平台</div>
+      <div class="badges">${proj.platforms.map(p=>`<span class="badge badge-accent">${p}</span>`).join('')}</div>
+    </div>
+    <div style="margin-top:var(--space-sm)">
+      <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--space-xs)">变现方式</div>
+      ${proj.monetizationSummary.map(m=>`<div style="font-size:var(--fs-sm);padding:2px 0">• ${m}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card" id="agentSummaryCard" style="border-top:3px solid var(--accent-purple)">
+    <div class="card-title">🤖 Agent配置</div>
+    ${proj.agent && proj.agent.systemPrompt ? `
+      <div style="font-size:var(--fs-sm)"><strong>Agent名称：</strong>${proj.agent.name||'未命名'}</div>
+      <div style="font-size:var(--fs-sm);margin-top:var(--space-xs)"><strong>系统提示词：</strong></div>
+      <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-top:var(--space-xs);background:var(--bg-input);padding:var(--space-sm);border-radius:var(--radius-sm);max-height:100px;overflow-y:auto;white-space:pre-wrap">${proj.agent.systemPrompt.slice(0,300)}${proj.agent.systemPrompt.length>300?'...':''}</div>
+      ${proj.agent.contentTone?`<div style="font-size:var(--fs-sm);margin-top:var(--space-xs)"><strong>内容风格：</strong>${proj.agent.contentTone}</div>`:''}
+      ${proj.agent.referenceKnowledge?`<div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:var(--space-xs)">📚 已配置参考知识</div>`:''}
+    ` : '<div class="empty-state" style="padding:var(--space-lg)">未配置Agent<br><small>点击"Agent配置"按钮设置AI助手</small></div>'}
+  </div>`;
+}
+
+// ==================== TAB 2: MONETIZATION ====================
+function renderMonetization() {
+  const proj = getActiveProject();
+  const container = document.getElementById('monetizationContent');
+  if (!proj) { container.innerHTML = '<div class="empty-state">请先选择项目</div>'; return; }
+
+  const paths = proj.monetizationPaths;
+  container.innerHTML = `
+    <div class="card-title" style="margin-bottom:var(--space-md)">${proj.emoji} ${proj.name} — 变现路线图</div>
+    <div class="timeline">
+      ${paths.map(s => `
+        <div class="timeline-stage" ondblclick="editMonetizationStage('${s.id}')">
+          <div class="timeline-label">${s.label}</div>
+          <div class="timeline-months">第${s.monthStart}-${s.monthEnd}月</div>
+          <div class="timeline-rev">${formatMoney(s.revLow)} ~ ${formatMoney(s.revHigh)}/月</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:var(--space-xs)">双击编辑</div>
+        </div>
+      `).join('')}
+      <div class="timeline-stage" style="border:2px dashed var(--border);cursor:pointer" onclick="addMonetizationStage()">
+        <div style="font-size:var(--fs-2xl);color:var(--text-muted)">+</div>
+        <div style="font-size:var(--fs-xs);color:var(--text-muted)">添加阶段</div>
+      </div>
+    </div>`;
+}
+
+function editMonetizationStage(stageId) {
+  const proj = getActiveProject();
+  const s = proj.monetizationPaths.find(x=>x.id===stageId);
+  if (!s) return;
+  const nl = prompt('阶段名称', s.label); if (nl===null) return;
+  const ms = parseInt(prompt('起始月份', s.monthStart)); if (isNaN(ms)) return;
+  const me = parseInt(prompt('结束月份', s.monthEnd)); if (isNaN(me)) return;
+  const rl = parseInt(prompt('最低月收入(元)', s.revLow)); if (isNaN(rl)) return;
+  const rh = parseInt(prompt('最高月收入(元)', s.revHigh)); if (isNaN(rh)) return;
+  s.label=nl; s.monthStart=ms; s.monthEnd=me; s.revLow=rl; s.revHigh=rh;
+  saveState(); renderMonetization();
+}
+
+function addMonetizationStage() {
+  const proj = getActiveProject();
+  const last = proj.monetizationPaths[proj.monetizationPaths.length-1];
+  proj.monetizationPaths.push({ id: 's'+(proj.monetizationPaths.length+1), label:'新阶段', monthStart:last?last.monthEnd+1:1, monthEnd:last?last.monthEnd+2:2, revLow:0, revHigh:10000 });
+  saveState(); renderMonetization();
+}
+
+// ==================== TAB 3: PLATFORM MATRIX ====================
+function renderPlatformMatrix() {
+  const proj = getActiveProject();
+  if (!proj) { document.getElementById('platformTable').innerHTML=''; return; }
+  const m = proj.platformMatrix;
+  document.getElementById('platformTable').innerHTML = `
+    <thead><tr><th>平台</th><th>内容形式</th><th>频率(条/周)</th></tr></thead>
+    <tbody>${m.map((r,i) => `
+      <tr>
+        <td><strong>${r.icon} ${r.platform}</strong></td>
+        <td contenteditable="true" data-field="contentForm" data-idx="${i}" onblur="updatePlatformCell(this)">${r.contentForm}</td>
+        <td><input type="number" value="${r.frequency}" min="0" max="20" data-field="frequency" data-idx="${i}" onchange="updatePlatformCell(this)" style="width:60px"></td>
+      </tr>`).join('')}</tbody>`;
+  document.getElementById('crossRepurpose').innerHTML = m.map(r => `
+    <div style="display:flex;gap:var(--space-md);padding:var(--space-sm) 0;border-bottom:1px solid var(--border-light)">
+      <div style="font-weight:600;min-width:80px">${r.icon} ${r.platform}</div>
+      <div style="flex:1;font-size:var(--fs-sm)">🔄 ${r.repurpose}</div>
+    </div>`).join('');
+}
+
+function updatePlatformCell(el) {
+  const proj = getActiveProject();
+  const idx=parseInt(el.dataset.idx), field=el.dataset.field;
+  proj.platformMatrix[idx][field] = el.tagName==='INPUT'?(parseInt(el.value)||0):el.textContent.trim();
+  saveState();
+}
+
+// ==================== TAB 4: CONTENT SERIES ====================
+function renderContentSeries() {
+  const proj = getActiveProject();
+  const container = document.getElementById('contentSeriesContent');
+  if (!proj) { container.innerHTML='<div class="empty-state">请先选择项目</div>'; return; }
+  const series = proj.contentSeries;
+
+  container.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-md)">
+        <div class="card-title" style="margin-bottom:0">${proj.emoji} ${proj.name} — 内容排期</div>
+        <div style="display:flex;gap:var(--space-sm)">
+          <button class="btn btn-sm" onclick="exportSeriesCSV()">📥 CSV</button>
+          <button class="btn btn-sm btn-accent" onclick="addContentEpisode()">+ 添加选题</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>期号</th><th>选题标题</th><th>平台</th><th>格式</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>${series.map((ep,i) => `
+            <tr>
+              <td>#${ep.episode}</td>
+              <td contenteditable="true" data-field="title" data-idx="${i}" onblur="updateSeriesCell(this)">${ep.title}</td>
+              <td><select data-field="platform" data-idx="${i}" onchange="updateSeriesCell(this)">${['抖音','小红书','B站','公众号','微博'].map(p=>`<option ${ep.platform===p?'selected':''}>${p}</option>`).join('')}</select></td>
+              <td><select data-field="format" data-idx="${i}" onchange="updateSeriesCell(this)">${['图文','短视频','长视频','长文','直播'].map(f=>`<option ${ep.format===f?'selected':''}>${f}</option>`).join('')}</select></td>
+              <td><select data-field="status" data-idx="${i}" onchange="updateSeriesCell(this)" style="font-weight:600;color:${ep.status==='已发布'?'var(--accent-sage)':ep.status==='制作中'?'var(--accent-amber)':'var(--text-muted)'}">${['待制作','制作中','已发布','已归档'].map(st=>`<option ${ep.status===st?'selected':''}>${st}</option>`).join('')}</select></td>
+              <td><button class="btn btn-sm" onclick="deleteContentEpisode(${i})" style="color:var(--accent-coral)">删除</button></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function updateSeriesCell(el) {
+  const proj = getActiveProject();
+  const idx=parseInt(el.dataset.idx), field=el.dataset.field;
+  proj.contentSeries[idx][field] = el.tagName==='SELECT'?el.value:el.textContent.trim();
+  saveState();
+}
+
+function addContentEpisode() {
+  const proj = getActiveProject();
+  const s = proj.contentSeries;
+  s.push({ id:'e'+(s.length+1)+'_'+Date.now(), episode:s.length+1, title:'新选题', platform:'小红书', format:'图文', status:'待制作', notes:'' });
+  saveState(); renderContentSeries();
+}
+
+function deleteContentEpisode(idx) {
+  const proj = getActiveProject();
+  proj.contentSeries.splice(idx,1);
+  proj.contentSeries.forEach((ep,i)=>{ep.episode=i+1;});
+  saveState(); renderContentSeries();
+}
+
+function exportSeriesCSV() {
+  const proj = getActiveProject();
+  let csv='期号,选题标题,平台,格式,状态\n';
+  proj.contentSeries.forEach(ep=>{ csv+=`${ep.episode},"${ep.title}","${ep.platform}","${ep.format}","${ep.status}"\n`; });
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=`${proj.name}-内容系列-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url); showToast('CSV已导出');
+}
+
+// ==================== TAB 5: CALCULATOR ====================
+function renderCalculator() {
+  const proj = getActiveProject();
+  if (!proj) { document.getElementById('calcPanels').innerHTML=''; return; }
+  const inp = proj.calculatorInputs;
+  const modelType = inp.modelType || 'commission';
+
+  let exposure, total;
+  if (modelType === 'commission') {
+    exposure = Math.round(inp.followers * inp.postsPerMonth * (inp.engagementRate/100 * 3));
+    const orders = Math.round(exposure * (inp.conversionRate/100));
+    total = Math.round(orders * inp.productPrice);
+    var resultA = { exposure, orders, total };
+  } else {
+    const traffic = Math.round(inp.followers * inp.postsPerMonth * (inp.engagementRate/100 * 4));
+    const courseSales = Math.round(traffic * (inp.conversionRate/100));
+    const courseRev = Math.round(courseSales * inp.coursePrice);
+    const shareRev = Math.round(traffic * (inp.platformShareRate/100) * 0.05);
+    var resultA = { traffic, courseSales, courseRev, shareRev, total: courseRev+shareRev };
+  }
+
+  const bars = document.getElementById('compareBars');
+  bars.innerHTML = `
+    <div class="compare-bar-col">
+      <div class="compare-bar-val" style="color:var(--accent-coral)">${formatMoney(resultA.total)}</div>
+      <div class="compare-bar" style="height:${Math.min(100,(resultA.total/100000)*160)}px;background:var(--accent-coral)"></div>
+      <div class="compare-bar-label">${proj.emoji} ${proj.name}<br><span style="font-size:var(--fs-xs);color:var(--text-muted);font-weight:400">预估月收入</span></div>
+    </div>`;
+
+  const panels = document.getElementById('calcPanels');
+  panels.innerHTML = `
+  <div class="card" style="border-top:3px solid var(--accent-coral)">
+    <div class="card-title">${proj.emoji} ${proj.name}</div>
+    <div class="form-group"><label>变现模型</label>
+      <select onchange="switchCalcModel(this.value)" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-family);font-size:var(--fs-sm)">
+        <option value="commission" ${modelType==='commission'?'selected':''}>带货佣金模型</option>
+        <option value="course" ${modelType==='course'?'selected':''}>课程+分成模型</option>
+      </select>
+    </div>
+    ${calcSlider('followers','粉丝数',0,100000,1000,inp.followers)}
+    ${calcSlider('engagementRate','互动率(%)',0,20,0.5,inp.engagementRate)}
+    ${calcSlider('conversionRate',modelType==='commission'?'转化率(%)':'课程转化率(%)',0,10,0.5,inp.conversionRate)}
+    ${modelType==='commission'
+      ? calcSlider('productPrice','平均佣金(元)',10,500,10,inp.productPrice)
+      : calcSlider('coursePrice','课程单价(元)',50,1000,10,inp.coursePrice) + calcSlider('platformShareRate','平台分成比例(%)',0,100,5,inp.platformShareRate)}
+    ${calcSlider('postsPerMonth','月均内容条数',1,60,1,inp.postsPerMonth)}
+    <div class="calc-result">
+      ${modelType==='commission' ? `
+        <div class="calc-result-row"><span>月曝光量</span><span>${formatNum(resultA.exposure)}</span></div>
+        <div class="calc-result-row"><span>月预估订单</span><span>${formatNum(resultA.orders)}单</span></div>
+        <div class="calc-result-total">月收入预估 ${formatMoney(resultA.total)}</div>
+      ` : `
+        <div class="calc-result-row"><span>月流量</span><span>${formatNum(resultA.traffic)}</span></div>
+        <div class="calc-result-row"><span>月课程销售</span><span>${formatNum(resultA.courseSales)}套</span></div>
+        <div class="calc-result-row"><span>课程收入</span><span>${formatMoney(resultA.courseRev)}</span></div>
+        <div class="calc-result-row"><span>平台分成</span><span>${formatMoney(resultA.shareRev)}</span></div>
+        <div class="calc-result-total">月收入预估 ${formatMoney(resultA.total)}</div>
+      `}
+    </div>
+  </div>`;
+}
+
+function calcSlider(field, label, min, max, step, value) {
+  return `<div class="calc-group">
+    <label><span>${label}</span><span id="cval-${field}">${value}</span></label>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-field="${field}" oninput="calcSliderChanged(this)">
+    <input type="number" value="${value}" min="${min}" max="${max}" step="${step}" data-field="${field}" onchange="calcNumChanged(this)" style="margin-top:4px">
+  </div>`;
+}
+
+function switchCalcModel(modelType) {
+  const proj = getActiveProject();
+  proj.calculatorInputs.modelType = modelType;
+  saveState(); renderCalculator();
+}
+
+function calcSliderChanged(slider) {
+  const proj = getActiveProject();
+  const field = slider.dataset.field, val = parseFloat(slider.value);
+  proj.calculatorInputs[field] = val;
+  document.getElementById('cval-'+field).textContent = val;
+  const num = slider.parentElement.querySelector('input[type="number"]');
+  if (num) num.value = val;
+  saveState(); renderCalculator();
+}
+
+function calcNumChanged(num) {
+  const proj = getActiveProject();
+  const field = num.dataset.field, val = parseFloat(num.value)||0;
+  proj.calculatorInputs[field] = val;
+  document.getElementById('cval-'+field).textContent = val;
+  const slider = num.parentElement.querySelector('input[type="range"]');
+  if (slider) slider.value = val;
+  saveState(); renderCalculator();
+}
+
+// ==================== TAB 6: CHECKLIST ====================
+function renderChecklist() {
+  const proj = getActiveProject();
+  const container = document.getElementById('checklistPhases');
+  if (!proj) { container.innerHTML='<div class="empty-state">请先选择项目</div>'; return; }
+
+  const phases = [
+    { key:'phase1',title:'🚀 Phase 1：打基础',period:'第1个月' },
+    { key:'phase2',title:'📈 Phase 2：上轨道',period:'第2-3个月' },
+    { key:'phase3',title:'💎 Phase 3：快增长',period:'第4-6个月' }
+  ];
+
+  container.innerHTML = phases.map(p => {
+    const items = proj.actionChecklist[p.key] || [];
+    const doneCount = items.filter(i=>i.done).length;
+    const pct = items.length>0?Math.round((doneCount/items.length)*100):0;
+    return `
+    <div class="phase-col">
+      <div class="phase-header">${p.title}</div><div class="phase-period">${p.period}</div>
+      <div class="phase-progress"><div class="phase-progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--space-md)">进度 ${doneCount}/${items.length} (${pct}%)</div>
+      ${items.map(item => `
+        <label class="checklist-item ${item.done?'done':''}">
+          <input type="checkbox" ${item.done?'checked':''} onchange="toggleCheck('${p.key}','${item.id}',this.checked)">
+          <span class="checklist-text">${item.text}</span>
+        </label>`).join('')}
+      <div class="add-item-row">
+        <input type="text" placeholder="添加行动项..." id="ci-${p.key}" onkeydown="if(event.key==='Enter')addCheckItem('${p.key}')">
+        <button class="btn btn-sm" onclick="addCheckItem('${p.key}')">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(phaseKey, itemId, checked) {
+  const proj = getActiveProject();
+  const item = proj.actionChecklist[phaseKey].find(i=>i.id===itemId);
+  if (item) { item.done=checked; saveState(); renderChecklist(); }
+}
+
+function addCheckItem(phaseKey) {
+  const proj = getActiveProject();
+  const input = document.getElementById('ci-'+phaseKey);
+  const text = input.value.trim();
+  if (!text) return;
+  proj.actionChecklist[phaseKey].push({ id:phaseKey+'_'+Date.now(), text, done:false });
+  input.value=''; saveState(); renderChecklist();
+}
+
+// ==================== TAB 7: AI ANALYSIS ====================
+// Restore saved AI log
+function restoreAILog() {
+  if (state.aiLog) {
+    document.getElementById('aiSummaryInput').value = state.aiLog.summary || '';
+    document.getElementById('aiDataInput').value = state.aiLog.data || '';
+    document.getElementById('aiLearningInput').value = state.aiLog.learnings || '';
+    document.getElementById('aiExtraInput').value = state.aiLog.extra || '';
+  }
+}
+
+function saveAILog() {
+  state.aiLog = {
+    summary: document.getElementById('aiSummaryInput').value,
+    data: document.getElementById('aiDataInput').value,
+    learnings: document.getElementById('aiLearningInput').value,
+    extra: document.getElementById('aiExtraInput').value
+  };
+  saveState();
+}
+
+// Store last AI results
+let aiResults = [];
+
+async function runAIAnalysis() {
+  const api = state.apiSettings;
+  if (!api.baseUrl || !api.apiKey || !api.modelName) {
+    showToast('❌ 请先配置API接口设置（点击 ⚙️ 接口）');
+    openApiSettings(); return;
+  }
+
+  const proj = getActiveProject();
+  if (!proj) { showToast('❌ 请先选择项目'); return; }
+
+  const summary = document.getElementById('aiSummaryInput').value.trim();
+  const data = document.getElementById('aiDataInput').value.trim();
+  const learnings = document.getElementById('aiLearningInput').value.trim();
+  const extra = document.getElementById('aiExtraInput').value.trim();
+
+  if (!summary && !data) { showToast('❌ 请至少填写发布内容概述或数据表现'); return; }
+
+  saveAILog();
+
+  // Build prompt
+  const agent = proj.agent || {};
+  const systemPrompt = agent.systemPrompt || `你是一位专业的${proj.name}领域内容策略师。你的任务是基于上周运营数据，生成下周的内容选题建议。`;
+  const userPrompt = `## 项目信息
+- 项目：${proj.emoji} ${proj.name}
+- 描述：${proj.description}
+- 目标平台：${proj.platforms.join('、')}
+- 内容风格：${agent.contentTone||'专业实用'}
+${agent.referenceKnowledge ? `- 参考知识：${agent.referenceKnowledge}` : ''}
+
+## 上周运营总结
+- 发布内容概述：${summary||'无'}
+- 数据表现：${data||'无'}
+- 有效策略/教训：${learnings||'无'}
+- 特殊要求：${extra||'无'}
+
+## 任务
+基于以上信息，为下周生成6-8个内容选题建议。每个选题需要包含：
+1. 选题标题
+2. 建议发布平台
+3. 内容格式（图文/短视频/长视频/长文）
+4. 选题理由（1-2句话说明为什么推荐）
+
+请严格按照以下JSON格式回复，不要包含其他文字：
+\`\`\`json
+[{"title":"选题标题","platform":"小红书","format":"图文","reason":"选题理由"}]
+\`\`\``;
+
+  // UI loading
+  document.getElementById('aiGenerateBtn').disabled = true;
+  document.getElementById('aiLoading').classList.add('active');
+  document.getElementById('aiOutputArea').innerHTML = '';
+  document.getElementById('aiImportBtn').style.display = 'none';
+
+  try {
+    const res = await fetch(`${api.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${api.apiKey}` },
+      body: JSON.stringify({
+        model: agent.modelOverride || api.modelName,
+        messages: [
+          { role:'system', content: systemPrompt },
+          { role:'user', content: userPrompt }
+        ],
+        max_tokens: api.maxTokens,
+        temperature: api.temperature
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`API错误 ${res.status}: ${errText.slice(0,200)}`);
+    }
+
+    const result = await res.json();
+    const content = result.choices?.[0]?.message?.content || '';
+    const jsonMatch = content.match(/```json\s*([\s\S]*?)\s*```/) || content.match(/\[[\s\S]*\]/);
+    let topics = [];
+    if (jsonMatch) {
+      try { topics = JSON.parse(jsonMatch[1] || jsonMatch[0]); } catch(e) {}
+    }
+    if (topics.length === 0) {
+      try { topics = JSON.parse(content); } catch(e) {}
+    }
+
+    if (topics.length === 0) {
+      throw new Error('API返回的选题无法解析，请重试。原始响应：' + content.slice(0,200));
+    }
+
+    aiResults = topics;
+    renderAIResults(topics);
+    showToast(`✅ AI生成了${topics.length}个选题`);
+  } catch(e) {
+    document.getElementById('aiOutputArea').innerHTML = `
+      <div style="color:var(--accent-coral);padding:var(--space-md);background:#fff0f0;border-radius:var(--radius-md);font-size:var(--fs-sm)">
+        ❌ ${e.message}
+      </div>`;
+    showToast('❌ AI分析失败');
+  }
+
+  document.getElementById('aiGenerateBtn').disabled = false;
+  document.getElementById('aiLoading').classList.remove('active');
+}
+
+function renderAIResults(topics) {
+  const area = document.getElementById('aiOutputArea');
+  area.innerHTML = topics.map((t, i) => `
+    <div class="ai-output-card">
+      <input type="checkbox" id="aitopic_${i}" checked>
+      <div style="flex:1">
+        <div class="ai-output-title">${t.title}</div>
+        <div class="ai-output-meta">
+          <span class="badge badge-accent">${t.platform||'小红书'}</span>
+          <span class="badge">${t.format||'图文'}</span>
+        </div>
+        <div class="ai-output-reason">💡 ${t.reason||''}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('aiImportBtn').style.display = 'block';
+}
+
+function importSelectedTopics() {
+  const proj = getActiveProject();
+  if (!proj || aiResults.length === 0) return;
+
+  const selected = aiResults.filter((_, i) => document.getElementById('aitopic_'+i)?.checked);
+  if (selected.length === 0) { showToast('请至少选择一个选题'); return; }
+
+  const startEp = proj.contentSeries.length + 1;
+  selected.forEach((t, i) => {
+    proj.contentSeries.push({
+      id: 'ai_' + Date.now() + '_' + i,
+      episode: startEp + i,
+      title: t.title,
+      platform: t.platform || '小红书',
+      format: t.format || '图文',
+      status: '待制作',
+      notes: 'AI生成: ' + (t.reason||'')
+    });
+  });
+
+  saveState();
+  showToast(`✅ 已添加${selected.length}个选题到内容系列`);
+  switchTab('content');
+  renderContentSeries();
+}
+
+// ==================== EXPORT / RESET ====================
+function doExport() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`media-ops-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url); showToast('✅ 数据已导出');
+}
+
+function doReset() {
+  if (confirm('确定重置所有数据吗？建议先导出备份。\n\n此操作不可撤销！') &&
+      confirm('再次确认：所有项目和设置将恢复为默认值？')) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = JSON.parse(JSON.stringify(DEFAULTS_V2));
+    updateProjectSelector();
+    refreshAllTabs();
+    showToast('✅ 数据已重置');
+  }
+}
+
+// ==================== SHARED REFRESH ====================
+function refreshAllTabs() {
+  renderDashboard();
+  renderMonetization();
+  renderPlatformMatrix();
+  renderContentSeries();
+  renderCalculator();
+  renderChecklist();
+  restoreAILog();
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function() {
+  updateProjectSelector();
+  refreshAllTabs();
+});
+</script>
+
+</body>
+</html>
